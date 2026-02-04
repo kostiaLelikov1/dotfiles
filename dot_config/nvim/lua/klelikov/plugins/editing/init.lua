@@ -4,83 +4,78 @@ return {
 		'nvim-treesitter/nvim-treesitter',
 		event = { 'BufReadPre', 'BufNewFile' },
 		build = ':TSUpdate',
-		dependencies = { 'nvim-treesitter/nvim-treesitter-textobjects' },
-		config = function()
-			require('nvim-treesitter.configs').setup({
-				highlight = { enable = true, disable = { 'vimdoc' } },
-				indent = { enable = true },
-				ensure_installed = {
-					'json',
-					'javascript',
-					'typescript',
-					'tsx',
-					'html',
-					'css',
-					'scss',
-					'prisma',
-					'astro',
-					'bash',
-					'markdown',
-					'markdown_inline',
-					'lua',
-					'vim',
-					'vimdoc',
-					'dockerfile',
-					'gitignore',
-					'latex',
-					'solidity',
-					'sql',
-					'yaml',
-					'gleam',
-					'ruby',
-				},
-				incremental_selection = {
-					enable = true,
-					keymaps = {
-						init_selection = '<leader>vi',
-						node_incremental = '<leader>vi',
-						scope_incremental = false,
-						node_decremental = '<leader>vd',
-					},
-				},
-				textobjects = {
-					select = {
-						enable = true,
-						lookahead = true,
-						keymaps = {
-							['af'] = '@function.outer',
-							['if'] = '@function.inner',
-							['ac'] = '@class.outer',
-							['ic'] = '@class.inner',
-							['as'] = '@scope',
-						},
-					},
-					move = {
-						enable = true,
-						set_jumps = true,
-						goto_next_start = {
-							[']m'] = '@function.outer',
-							[']]'] = '@class.outer',
-						},
-						goto_next_end = {
-							[']M'] = '@function.outer',
-							[']['] = '@class.outer',
-						},
-						goto_previous_start = {
-							['[m'] = '@function.outer',
-							['[['] = '@class.outer',
-						},
-						goto_previous_end = {
-							['[M'] = '@function.outer',
-							['[]'] = '@class.outer',
-						},
-					},
-				},
-			})
-
+		main = 'nvim-treesitter',
+		opts = {
+			ensure_installed = {
+				'json',
+				'javascript',
+				'typescript',
+				'tsx',
+				'html',
+				'css',
+				'scss',
+				'prisma',
+				'astro',
+				'bash',
+				'markdown',
+				'markdown_inline',
+				'lua',
+				'vim',
+				'vimdoc',
+				'dockerfile',
+				'gitignore',
+				'latex',
+				'solidity',
+				'sql',
+				'yaml',
+				'gleam',
+				'ruby',
+			},
+		},
+		config = function(_, opts)
+			require('nvim-treesitter').setup(opts)
 			vim.filetype.add({ extension = { mdx = 'mdx' } })
 			vim.treesitter.language.register('markdown', 'mdx')
 		end,
+	},
+
+	-- Treesitter textobjects
+	{
+		'nvim-treesitter/nvim-treesitter-textobjects',
+		event = { 'BufReadPre', 'BufNewFile' },
+		dependencies = 'nvim-treesitter/nvim-treesitter',
+		main = 'nvim-treesitter-textobjects',
+		opts = {
+			select = {
+				lookahead = true,
+				keymaps = {
+					['af'] = '@function.outer',
+					['if'] = '@function.inner',
+					['ac'] = '@class.outer',
+					['ic'] = '@class.inner',
+					['as'] = '@scope',
+				},
+			},
+			move = {
+				set_jumps = true,
+				goto_next_start = {
+					[']m'] = '@function.outer',
+					[']]'] = '@class.outer',
+				},
+				goto_next_end = {
+					[']M'] = '@function.outer',
+					[']['] = '@class.outer',
+				},
+				goto_previous_start = {
+					['[m'] = '@function.outer',
+					['[['] = '@class.outer',
+				},
+				goto_previous_end = {
+					['[M'] = '@function.outer',
+					['[]'] = '@class.outer',
+				},
+			},
+		},
 	},
 
 	-- Treesitter Context
