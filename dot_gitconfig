@@ -1,7 +1,7 @@
 # This is Git's per-user configuration file.
 [user]
-	name = Kostiantyn
-  email = kostiantyn.lelikov@eze.tech
+	name = Kostiantyn Lelikov
+	email = 91886089+kostiaaleph1@users.noreply.github.com
 
 [include]
   path = ~/.config/delta/catppuccin.gitconfig
@@ -25,3 +25,8 @@
 
 [diff]
     colorMoved = default
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true

@@ -14,7 +14,7 @@ plugins=(
 	macos
 	python
 	tmux
-	yarn
+
 	zsh-autosuggestions
 	zsh-syntax-highlighting
 	fast-syntax-highlighting
@@ -33,21 +33,18 @@ nvm() {
 }
 
 # ----- CONDA (Lazy loaded) -----
-conda() {
-    unset -f conda
-    __conda_setup="$('/Users/kostiantyn/anaconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
-    if [ $? -eq 0 ]; then
-        eval "$__conda_setup"
+__conda_setup="$('/opt/anaconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
+if [ $? -eq 0 ]; then
+    eval "$__conda_setup"
+else
+    if [ -f "/opt/anaconda3/etc/profile.d/conda.sh" ]; then
+        . "/opt/anaconda3/etc/profile.d/conda.sh"
     else
-        if [ -f "/Users/kostiantyn/anaconda3/etc/profile.d/conda.sh" ]; then
-# . "/Users/kostiantyn/anaconda3/etc/profile.d/conda.sh"  # commented out by conda initialize
-        else
-# export PATH="/Users/kostiantyn/anaconda3/bin:$PATH"  # commented out by conda initialize
-        fi
+        export PATH="/opt/anaconda3/bin:$PATH"
     fi
-    unset __conda_setup
-    conda "$@"
-}
+fi
+unset __conda_setup
+
 
 # ----- HOMEBREW -----
 export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
@@ -135,7 +132,7 @@ source "$HOME/.kube-helpers.sh"
 # ----- PATH -----
 export PATH="$HOME/devspace/:$PATH"
 source "$HOME/.github-config.sh"
-
+export PATH="$HOME/.local/bin:$PATH"
 
 # ----- YAZI -----
 function y() {
@@ -145,19 +142,3 @@ function y() {
 	[ -n "$cwd" ] && [ "$cwd" != "$PWD" ] && builtin cd -- "$cwd"
 	rm -f -- "$tmp"
 }
-
-# >>> conda initialize >>>
-# !! Contents within this block are managed by 'conda init' !!
-__conda_setup="$('/opt/anaconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
-if [ $? -eq 0 ]; then
-    eval "$__conda_setup"
-else
-    if [ -f "/opt/anaconda3/etc/profile.d/conda.sh" ]; then
-        . "/opt/anaconda3/etc/profile.d/conda.sh"
-    else
-        export PATH="/opt/anaconda3/bin:$PATH"
-    fi
-fi
-unset __conda_setup
-# <<< conda initialize <<<
-

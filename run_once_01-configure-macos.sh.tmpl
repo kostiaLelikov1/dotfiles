@@ -24,6 +24,32 @@ defaults write NSGlobalDomain KeyRepeat -int 1
 defaults write NSGlobalDomain InitialKeyRepeat -int 10
 
 # ==============================================
+# Trackpad Settings
+# ==============================================
+
+echo "Configuring trackpad settings..."
+
+# Enable tap to click for trackpad
+defaults write com.apple.AppleMultitouchTrackpad Clicking -bool true
+defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool true
+
+# Enable tap to click for current user
+defaults -currentHost write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
+defaults write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
+
+# Enable tap to click on login screen
+sudo defaults write /Library/Preferences/com.apple.AppleMultitouchTrackpad Clicking -bool true
+
+# Enable three finger drag (via Accessibility > Pointer Control > Trackpad Options)
+# Enable "Use trackpad for dragging"
+defaults write com.apple.AppleMultitouchTrackpad Dragging -bool true
+defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Dragging -bool true
+
+# Set dragging style to "Three Finger Drag"
+defaults write com.apple.AppleMultitouchTrackpad TrackpadThreeFingerDrag -bool true
+defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadThreeFingerDrag -bool true
+
+# ==============================================
 # Language & Input Sources
 # ==============================================
 
@@ -37,19 +63,41 @@ echo "Configuring language switching shortcuts..."
 # First, ensure the input menu is shown in menu bar
 defaults write com.apple.TextInputMenu visible -bool true
 
-# Disable Spotlight keyboard shortcuts to free them up
-# 64 = Show Spotlight search (Cmd+Space)
+# Configure Spotlight keyboard shortcuts
+# 64 = Show Spotlight search: Control+Space
 defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 "
 <dict>
     <key>enabled</key>
-    <false/>
+    <true/>
+    <key>value</key>
+    <dict>
+        <key>type</key>
+        <string>standard</string>
+        <key>parameters</key>
+        <array>
+            <integer>32</integer>
+            <integer>49</integer>
+            <integer>262144</integer>
+        </array>
+    </dict>
 </dict>"
 
-# 65 = Show Finder search window (Cmd+Alt+Space)
+# 65 = Show Finder search window: Control+Option+Space
 defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 65 "
 <dict>
     <key>enabled</key>
-    <false/>
+    <true/>
+    <key>value</key>
+    <dict>
+        <key>type</key>
+        <string>standard</string>
+        <key>parameters</key>
+        <array>
+            <integer>32</integer>
+            <integer>49</integer>
+            <integer>786432</integer>
+        </array>
+    </dict>
 </dict>"
 
 # Configure input source switching shortcuts
@@ -71,7 +119,7 @@ defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 60 "
     </dict>
 </dict>"
 
-# Select next input source: Cmd+Shift+Space  
+# Select next input source: Cmd+Option+Space
 defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 61 "
 <dict>
     <key>enabled</key>
@@ -84,7 +132,7 @@ defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 61 "
         <array>
             <integer>32</integer>
             <integer>49</integer>
-            <integer>1179648</integer>
+            <integer>1572864</integer>
         </array>
     </dict>
 </dict>"
@@ -208,7 +256,8 @@ echo ""
 echo "Note: Some changes require a logout/restart to take effect."
 echo "Also, you may need to:"
 echo "1. Go to System Preferences > Keyboard > Shortcuts > Input Sources"
-echo "   to verify the language switching shortcuts"
-echo "2. Ensure you have multiple input sources added in:"
+echo "   to verify the language switching shortcuts (Cmd+Space, Cmd+Option+Space)"
+echo "2. Go to System Preferences > Keyboard > Shortcuts > Spotlight"
+echo "   to verify Spotlight shortcuts (Control+Space, Control+Option+Space)"
+echo "3. Ensure you have multiple input sources added in:"
 echo "   System Preferences > Keyboard > Input Sources"
-echo "3. Raycast should now be able to use Cmd+Space without conflicts"

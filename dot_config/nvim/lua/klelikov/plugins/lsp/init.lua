@@ -6,15 +6,8 @@ return {
 			'williamboman/mason.nvim',
 			'williamboman/mason-lspconfig.nvim',
 			'hrsh7th/cmp-nvim-lsp',
-			'folke/neodev.nvim',
 		},
 		config = function()
-			-- Setup neodev for Neovim Lua development
-			require('neodev').setup()
-
-			local mason = require('mason')
-			local mason_lspconfig = require('mason-lspconfig')
-			local lspconfig = require('lspconfig')
 			local wk = require('which-key')
 
 			-- Diagnostic signs
@@ -36,22 +29,32 @@ return {
 				float = { border = 'rounded', source = 'always' },
 			})
 
-			-- LSP keymaps
-			local lsp_attach = function(_, bufnr)
-				wk.add({
-					{ 'K', '<cmd>lua vim.lsp.buf.hover()<cr>', desc = 'Show Hover', buffer = bufnr },
-					{ 'gd', '<cmd>Telescope lsp_definitions<cr>', desc = 'Go to Definition', buffer = bufnr },
-					{ 'gD', '<cmd>lua vim.lsp.buf.declaration()<cr>', desc = 'Go to Declaration', buffer = bufnr },
-					{ 'gi', '<cmd>Telescope lsp_implementations<cr>', desc = 'Go to Implementations', buffer = bufnr },
-					{ 'go', '<cmd>lua vim.lsp.buf.type_definition()<cr>', desc = 'Go to Type Definition', buffer = bufnr },
-					{ 'gr', '<cmd>Telescope lsp_references<cr>', desc = 'Go to References', buffer = bufnr },
-					{ 'grr', '<cmd>lua vim.lsp.buf.rename()<cr>', desc = 'Rename', buffer = bufnr },
-					{ 'gca', '<cmd>lua vim.lsp.buf.code_action()<cr>', desc = 'Code Action', buffer = bufnr },
-					{ 'gl', '<cmd>lua vim.diagnostic.open_float()<cr>', desc = 'Open Diagnostic Float', buffer = bufnr },
-					{ ']d', '<cmd>lua vim.diagnostic.goto_next()<cr>', desc = 'Go to Next Diagnostic', buffer = bufnr },
-					{ '[d', '<cmd>lua vim.diagnostic.goto_prev()<cr>', desc = 'Go to Previous Diagnostic', buffer = bufnr },
-				}, { mode = 'n' })
-			end
+			-- LSP keymaps via LspAttach autocmd
+			vim.api.nvim_create_autocmd('LspAttach', {
+				callback = function(args)
+					local bufnr = args.buf
+					local client = vim.lsp.get_client_by_id(args.data.client_id)
+
+					-- Disable definitionProvider for cssmodules_ls
+					if client and client.name == 'cssmodules_ls' then
+						client.server_capabilities.definitionProvider = false
+					end
+
+					wk.add({
+						{ 'K', '<cmd>lua vim.lsp.buf.hover()<cr>', desc = 'Show Hover', buffer = bufnr },
+						{ 'gd', '<cmd>Telescope lsp_definitions<cr>', desc = 'Go to Definition', buffer = bufnr },
+						{ 'gD', '<cmd>lua vim.lsp.buf.declaration()<cr>', desc = 'Go to Declaration', buffer = bufnr },
+						{ 'gi', '<cmd>Telescope lsp_implementations<cr>', desc = 'Go to Implementations', buffer = bufnr },
+						{ 'go', '<cmd>lua vim.lsp.buf.type_definition()<cr>', desc = 'Go to Type Definition', buffer = bufnr },
+						{ 'gr', '<cmd>Telescope lsp_references<cr>', desc = 'Go to References', buffer = bufnr },
+						{ 'grr', '<cmd>lua vim.lsp.buf.rename()<cr>', desc = 'Rename', buffer = bufnr },
+						{ 'gca', '<cmd>lua vim.lsp.buf.code_action()<cr>', desc = 'Code Action', buffer = bufnr },
+						{ 'gl', '<cmd>lua vim.diagnostic.open_float()<cr>', desc = 'Open Diagnostic Float', buffer = bufnr },
+						{ ']d', '<cmd>lua vim.diagnostic.goto_next()<cr>', desc = 'Go to Next Diagnostic', buffer = bufnr },
+						{ '[d', '<cmd>lua vim.diagnostic.goto_prev()<cr>', desc = 'Go to Previous Diagnostic', buffer = bufnr },
+					}, { mode = 'n' })
+				end,
+			})
 
 			-- Capabilities
 			local capabilities = require('cmp_nvim_lsp').default_capabilities()
@@ -60,9 +63,28 @@ return {
 				lineFoldingOnly = true,
 			}
 
+			-- Global LSP config (applies to all servers)
+			vim.lsp.config('*', {
+				capabilities = capabilities,
+			})
+
+			-- Server-specific configurations
+			vim.lsp.config('lua_ls', {
+				settings = {
+					Lua = {
+						diagnostics = { globals = { 'vim' } },
+						workspace = {
+							library = vim.api.nvim_get_runtime_file('', true),
+							checkThirdParty = false,
+						},
+						telemetry = { enable = false },
+					},
+				},
+			})
+
 			-- Mason setup
-			mason.setup()
-			mason_lspconfig.setup({
+			require('mason').setup()
+			require('mason-lspconfig').setup({
 				ensure_installed = {
 					'ts_ls',
 					'lua_ls',
@@ -73,60 +95,28 @@ return {
 					'astro',
 					'tailwindcss',
 					'jsonls',
-					'solargraph',
 				},
-				automatic_installation = true,
+				automatic_enable = true,
 			})
 
-			-- Configure LSP servers manually
-			local servers = {
-				'ts_ls',
-				'lua_ls',
-				'prismals',
-				'cssls',
-				'cssmodules_ls',
-				'pyright',
-				'astro',
-				'tailwindcss',
-				'jsonls',
-				'solargraph',
-			}
-
-			for _, server_name in ipairs(servers) do
-				local opts = {
-					on_attach = lsp_attach,
-					capabilities = capabilities,
-				}
-
-				-- Server-specific configurations
-				if server_name == 'lua_ls' then
-					opts.settings = {
-						Lua = {
-							diagnostics = { globals = { 'vim' } },
-							workspace = {
-								library = vim.api.nvim_get_runtime_file('', true),
-								checkThirdParty = false,
-							},
-							telemetry = { enable = false },
-						},
-					}
-				elseif server_name == 'cssmodules_ls' then
-					opts.on_attach = function(client, bufnr)
-						client.server_capabilities.definitionProvider = false
-						lsp_attach(client, bufnr)
-					end
-				end
-
-				lspconfig[server_name].setup(opts)
-			end
-
-			-- Additional language servers
-			lspconfig.gleam.setup({ on_attach = lsp_attach, capabilities = capabilities })
+			-- Enable servers not managed by mason
+			vim.lsp.enable('gleam')
 		end,
 	},
 
 	-- Mason UI
 	{ 'williamboman/mason.nvim', cmd = 'Mason', build = ':MasonUpdate' },
+
+	-- Lua development (replaces deprecated neodev.nvim)
+	{
+		'folke/lazydev.nvim',
+		ft = 'lua',
+		opts = {
+			library = {
+				{ path = '${3rd}/luv/library', words = { 'vim%.uv' } },
+			},
+		},
+	},
 
 	-- Python LSP
 	{
@@ -198,6 +188,7 @@ return {
 					['<CR>'] = cmp.mapping.confirm({ select = false }),
 				}),
 				sources = cmp.config.sources({
+					{ name = 'lazydev', group_index = 0 },
 					{ name = 'copilot', priority = 1000 },
 					{ name = 'nvim_lsp', priority = 750 },
 					{ name = 'path', priority = 500 },
@@ -238,11 +229,6 @@ return {
 					lua = { 'stylua' },
 					python = { 'black' },
 				},
-				-- format_on_save = {
-				-- 	lsp_fallback = true,
-				-- 	async = false,
-				-- 	timeout_ms = 1000,
-				-- },
 			})
 
 			vim.keymap.set({ 'n', 'v' }, '<leader>mp', function()
