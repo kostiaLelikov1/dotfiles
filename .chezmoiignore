@@ -1,3 +1,8 @@
+# Repo-only files (not installed into $HOME)
+Brewfile
+init.sh
+README.md
+
 # Raycast (contains sensitive tokens)
 .config/raycast/
 

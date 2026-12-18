@@ -102,7 +102,7 @@ _fzf_comprun() {
 }
 
 # ----- fzf-git -----
-source ~/fzf-git.sh/fzf-git.sh
+[[ -f ~/fzf-git.sh/fzf-git.sh ]] && source ~/fzf-git.sh/fzf-git.sh
 
 # ----- THEFUCK (Lazy loaded) -----
 thefuck() {
@@ -127,11 +127,11 @@ alias type-practice="smassh"
 alias help="tldr"
 
 # ----- KUBERNETES HELPERS -----
-source "$HOME/.kube-helpers.sh"
+[[ -f "$HOME/.kube-helpers.sh" ]] && source "$HOME/.kube-helpers.sh"
 
 # ----- PATH -----
 export PATH="$HOME/devspace/:$PATH"
-source "$HOME/.github-config.sh"
+[[ -f "$HOME/.github-config.sh" ]] && source "$HOME/.github-config.sh"
 export PATH="$HOME/.local/bin:$PATH"
 
 # ----- YAZI -----

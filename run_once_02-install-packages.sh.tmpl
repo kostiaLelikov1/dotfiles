@@ -18,6 +18,11 @@ fi
 
 # Install packages from Brewfile
 echo "Installing packages from Brewfile..."
+# Homebrew refuses formulae from third-party taps until they are trusted
+for tap in $(sed -n 's/^tap "\([^"]*\)".*/\1/p' "{{ .chezmoi.sourceDir }}/Brewfile"); do
+    brew tap "$tap"
+    brew trust --tap "$tap"
+done
 brew bundle --file={{ .chezmoi.sourceDir }}/Brewfile
 
 # Install oh-my-zsh if not installed
