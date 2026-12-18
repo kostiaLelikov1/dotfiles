@@ -23,6 +23,7 @@ brew "btop"
 brew "chezmoi"
 brew "gh"
 brew "git"
+brew "herdr"       # agent multiplexer for the terminal
 brew "jq"
 brew "lazydocker"
 brew "lazygit"
@@ -62,6 +63,7 @@ brew "rust"
 
 # ----- Infra -----
 brew "awscli"
+brew "cloudflared"
 brew "kubernetes-cli"
 brew "hashicorp/tap/terraform"
 brew "terragrunt"
@@ -75,6 +77,7 @@ cask "atoll"        # notch: live activities, media, timers, HUDs
 cask "claude"
 cask "font-jetbrains-mono-nerd-font"
 cask "ghostty"
+cask "herdr-app"    # Herdr desktop app
 cask "hyperkey"
 cask "orbstack"
 cask "raycast"
