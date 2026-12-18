@@ -1,16 +1,33 @@
-# ----- History -----
+# ----- Options -----
 HISTFILE="$HOME/.zsh_history"
-HISTSIZE=50000
-SAVEHIST=50000
-setopt share_history hist_ignore_all_dups hist_reduce_blanks
-setopt interactive_comments auto_cd
+HISTSIZE=100000
+SAVEHIST=100000
+setopt share_history extended_history hist_ignore_all_dups hist_save_no_dups
+setopt hist_ignore_space hist_reduce_blanks hist_verify
+setopt auto_cd auto_pushd pushd_ignore_dups pushd_silent
+setopt interactive_comments
+setopt menu_complete                                        # first Tab opens the fzf menu right away
 
 # ----- Completion -----
-autoload -Uz compinit && compinit
-setopt menu_complete                                        # first Tab opens the fzf menu right away
+# Extra completion definitions from Homebrew's zsh-completions
+[[ -d "$HOMEBREW_PREFIX/share/zsh-completions" ]] && fpath=("$HOMEBREW_PREFIX/share/zsh-completions" $fpath)
+
+# Rebuild the completion cache at most once a day; otherwise load it without checks (faster startup)
+autoload -Uz compinit
+() {
+  local dump="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump"
+  mkdir -p "${dump:h}"
+  local fresh=("$dump"(N.mh-24))
+  if (( $#fresh )); then compinit -C -d "$dump"; else compinit -d "$dump"; fi
+}
+
+# Colours for file listings and completion menus
+(( $+commands[vivid] )) && export LS_COLORS="$(vivid generate catppuccin-macchiato)"
+
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'      # case-insensitive
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 zstyle ':completion:*:descriptions' format '[%d]'
+zstyle ':completion:*:git-checkout:*' sort false
 zstyle ':fzf-tab:*' use-fzf-default-opts yes
 zstyle ':fzf-tab:*' switch-group '<' '>'
 zstyle ':fzf-tab:complete:(cd|z):*' fzf-preview 'eza --tree --level=2 --color=always $realpath | head -200'
@@ -22,9 +39,17 @@ source <(fzf --zsh)
 source "$HOMEBREW_PREFIX/opt/antidote/share/antidote/antidote.zsh"
 antidote load
 
+# ----- Key bindings -----
+bindkey '^ ' autosuggest-accept                             # Ctrl+Space accepts the grey suggestion
+autoload -Uz edit-command-line && zle -N edit-command-line
+bindkey '^X^E' edit-command-line                            # edit the current command in $EDITOR
+
 # ----- Environment -----
 export EDITOR="nvim"
+export VISUAL="nvim"
 export BAT_THEME="Catppuccin Macchiato"
+export MANPAGER="sh -c 'col -bx | bat -l man -p'"           # coloured man pages
+export MANROFFOPT="-c"
 path=(
   "$HOME/.local/bin"
   "$HOME/devspace"
@@ -46,17 +71,6 @@ export FZF_ALT_C_OPTS="--preview 'eza --tree --color=always {} | head -200'"
 _fzf_compgen_path() { fd --hidden --exclude .git . "$1"; }
 _fzf_compgen_dir() { fd --type d --hidden --exclude .git . "$1"; }
 
-_fzf_comprun() {
-  local command=$1
-  shift
-  case $command in
-    cd) fzf --preview 'eza --tree --color=always {} | head -200' "$@" ;;
-    export|unset) fzf --preview "eval 'echo \$' {}" "$@" ;;
-    ssh) fzf --preview 'dig {}' "$@" ;;
-    *) fzf --preview "bat -n --color=always --line-range :500 {}" "$@" ;;
-  esac
-}
-
 # ----- Tools -----
 eval "$(mise activate zsh)"
 eval "$(zoxide init zsh --cmd cd)"
@@ -64,9 +78,19 @@ eval "$(starship init zsh)"
 eval "$(atuin init zsh)"  # last, so it owns Ctrl-R and Up arrow
 
 # ----- Aliases -----
+alias ls="eza --icons --group-directories-first"
+alias ll="eza --icons --group-directories-first --long --git"
+alias la="eza --icons --group-directories-first --long --git --all"
+alias lt="eza --icons --tree --level=2"
+alias lse="eza --color=always --long --git --no-user --no-permissions --icons=always"
+alias cat="bat --paging=never --style=plain"
 alias vim="nvim"
 alias help="tldr"
-alias lse="eza --color=always --long --git --no-user --no-permissions --icons=always"
+alias lg="lazygit"
+alias k="kubectl"
+alias tf="terraform"
+alias ..="cd .."
+alias ...="cd ../.."
 
 # ----- Yazi: cd into the directory you quit in -----
 function y() {

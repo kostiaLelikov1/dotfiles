@@ -1,8 +1,13 @@
 # Plugins loaded by antidote (see ~/.zshrc). Order matters.
 
-# Oh My Zsh git aliases (gst, gco, gp, ...) without the rest of OMZ
+# Individual Oh My Zsh plugins, without the Oh My Zsh framework itself:
+#   git      aliases (gst, gco, gp, ...)
+#   extract  `extract <archive>` for any archive type
+#   sudo     press Esc twice to put sudo in front of the command
 ohmyzsh/ohmyzsh path:lib/git.zsh
 ohmyzsh/ohmyzsh path:plugins/git
+ohmyzsh/ohmyzsh path:plugins/extract
+ohmyzsh/ohmyzsh path:plugins/sudo
 
 junegunn/fzf-git.sh
 

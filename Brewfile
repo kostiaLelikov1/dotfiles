@@ -1,5 +1,6 @@
 tap "hashicorp/tap"
 tap "pkgxdev/made"
+tap "thaw-app/tap"
 
 # ----- Shell -----
 brew "antidote"
@@ -13,7 +14,9 @@ brew "mise"
 brew "ripgrep"
 brew "starship"
 brew "tlrc"
+brew "vivid"
 brew "zoxide"
+brew "zsh-completions"
 
 # ----- Core tools -----
 brew "btop"
@@ -68,12 +71,21 @@ brew "graphicsmagick"
 brew "pngpaste"
 
 # ----- Apps -----
+cask "atoll"        # notch: live activities, media, timers, HUDs
 cask "claude"
 cask "font-jetbrains-mono-nerd-font"
 cask "ghostty"
 cask "hyperkey"
 cask "orbstack"
 cask "raycast"
+cask "thunderbird"  # email (replaces Spark)
+
+# Menu bar manager (replaces Bartender). Thaw 3 needs macOS 27; Thaw 2 covers macOS 15-26.
+if MacOS.version.major >= 27
+  cask "thaw"
+else
+  cask "thaw-app/tap/thaw@2"
+end
 
 mas "Amphetamine", id: 937984704
 mas "Telegram", id: 747648890
