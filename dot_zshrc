@@ -18,7 +18,8 @@ autoload -Uz compinit
   local dump="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump"
   mkdir -p "${dump:h}"
   local fresh=("$dump"(N.mh-24))
-  if (( $#fresh )); then compinit -C -d "$dump"; else compinit -d "$dump"; fi
+  # -u: Homebrew's share directory is yours but group-writable, which compinit would otherwise ask about
+  if (( $#fresh )); then compinit -C -d "$dump"; else compinit -u -d "$dump"; fi
 }
 
 # Colours for file listings and completion menus
