@@ -5,6 +5,19 @@ SAVEHIST=50000
 setopt share_history hist_ignore_all_dups hist_reduce_blanks
 setopt interactive_comments auto_cd
 
+# ----- Completion -----
+autoload -Uz compinit && compinit
+setopt menu_complete                                        # first Tab opens the fzf menu right away
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'      # case-insensitive
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+zstyle ':completion:*:descriptions' format '[%d]'
+zstyle ':fzf-tab:*' use-fzf-default-opts yes
+zstyle ':fzf-tab:*' switch-group '<' '>'
+zstyle ':fzf-tab:complete:(cd|z):*' fzf-preview 'eza --tree --level=2 --color=always $realpath | head -200'
+
+# fzf key bindings (Ctrl-T, Alt-C, ** + Tab); loaded before fzf-tab so Tab ends up with fzf-tab
+source <(fzf --zsh)
+
 # ----- Plugins (antidote, list in ~/.zsh_plugins.txt) -----
 source "$HOMEBREW_PREFIX/opt/antidote/share/antidote/antidote.zsh"
 antidote load
@@ -20,8 +33,6 @@ path=(
 )
 
 # ----- FZF -----
-source <(fzf --zsh)
-
 export FZF_DEFAULT_OPTS=" \
 --color=bg+:#363a4f,bg:#24273a,spinner:#f4dbd6,hl:#ed8796 \
 --color=fg:#cad3f5,header:#ed8796,info:#c6a0f6,pointer:#f4dbd6 \

@@ -1,78 +1,31 @@
-# Neovim Configuration
+# Neovim config
 
-A modern, optimized Neovim configuration with LSP support, Copilot integration, and a focus on performance.
+Requires Neovim 0.12+ (uses the built-in plugin manager, LSP client and completion).
 
-## Features
+| File | What it does |
+|---|---|
+| `lua/klelikov/options.lua` | Options, built-in completion and fold settings |
+| `lua/klelikov/plugins.lua` | Plugin list (`vim.pack`) and plugin setup |
+| `lua/klelikov/lsp.lua` | Language servers, diagnostics, completion keys |
+| `lua/klelikov/statusline.lua` | Statusline |
+| `lua/klelikov/keymaps.lua` | General keymaps (`<leader>` is Space; `<leader>h` lists everything) |
+| `lua/klelikov/claude/` | Claude Code terminal and prompt editing |
 
-- **LSP Integration**: Native LSP support with Mason for easy language server management
-- **Copilot Integration**: GitHub Copilot for AI-assisted coding with Copilot Chat
-- **Performance Optimizations**: Optimized for speed and responsiveness
-- **Modern UI**: Clean and functional interface with statusline and icons
-- **File Navigation**: Fast file browsing with Telescope and nvim-tree
-- **Keybindings**: Intuitive keybindings with which-key integration
+## Plugins
 
-## Structure
+- `:packupdate` reviews and applies updates, `:packdel ++all` removes unused plugins.
+- Versions are pinned in `nvim-pack-lock.json`. After updating, run
+  `chezmoi re-add ~/.config/nvim/nvim-pack-lock.json` to save them to the dotfiles.
+- Language servers and formatters are installed by Mason (`:Mason`).
 
-- `lua/klelikov/core/`: Core configuration files
-  - `init.lua`: Main initialization file
-  - `keymaps.lua`: Global keymaps
-  - `options.lua`: Vim options
-  - `performance.lua`: Performance optimizations
-- `lua/klelikov/plugins/`: Plugin configurations
-  - `lsp/`: LSP-related plugins
-  - Various plugin configuration files
+## Claude Code
 
-## Key Mappings
+- `<leader>at` toggles a Claude Code split, `<leader>af` mentions the current file,
+  `<leader>as` (visual) sends the selection. Inside the split, `Ctrl+Q` hides it.
+- Press `Ctrl+G` in Claude Code to edit the prompt here. Typing `/` completes skills
+  and commands, `@` completes files and subagents, `K` shows a skill's description,
+  `gd` opens it. `Enter` in normal mode, or `Ctrl+G` again, sends the prompt back.
 
-### General
+## Copilot
 
-- `<Space>`: Leader key
-- `<leader>f`: Find (Telescope)
-- `<leader>g`: Git operations
-- `<leader>l`: LSP operations
-- `<leader>c`: Copilot operations
-- `<leader>e`: Explorer (nvim-tree)
-
-### LSP
-
-- `K`: Show hover documentation
-- `gd`: Go to definition
-- `gr`: Find references
-- `<leader>lr`: Find references
-- `<leader>ld`: Find definitions
-- `<leader>ls`: Find document symbols
-
-### Git
-
-- `<leader>gs`: Stage hunk
-- `<leader>gr`: Reset hunk
-- `<leader>gb`: Blame line
-- `<leader>gp`: Preview hunk
-
-### Copilot
-
-- `<leader>cc`: Toggle Copilot Chat
-- `<leader>ce`: Explain code
-- `<leader>cr`: Review code
-- `<leader>ct`: Generate Tests
-
-## Installation
-
-1. Clone this repository to your Neovim configuration directory:
-   ```
-   git clone https://github.com/yourusername/nvim.git ~/.config/nvim
-   ```
-
-2. Start Neovim:
-   ```
-   nvim
-   ```
-
-3. Lazy.nvim will automatically install all plugins on the first run.
-
-## Requirements
-
-- Neovim >= 0.9.0
-- Git
-- Node.js >= 16.x (for Copilot)
-- A Nerd Font (for icons)
+Run `:LspCopilotSignIn` once. Suggestions appear as ghost text; `Tab` accepts.

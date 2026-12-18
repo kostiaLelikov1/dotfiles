@@ -1,10 +1,14 @@
 # Plugins loaded by antidote (see ~/.zshrc). Order matters.
-marlonrichert/zsh-autocomplete
 
 # Oh My Zsh git aliases (gst, gco, gp, ...) without the rest of OMZ
 ohmyzsh/ohmyzsh path:lib/git.zsh
 ohmyzsh/ohmyzsh path:plugins/git
 
 junegunn/fzf-git.sh
+
+# Tab completion in an fzf menu. Must come before the two plugins below.
+Aloxaf/fzf-tab
+
+# Grey "ghost text" suggestions as you type (accept with Right arrow or End)
 zsh-users/zsh-autosuggestions
-zdharma-continuum/fast-syntax-highlighting kind:defer  # after zsh-autocomplete finishes init
+zdharma-continuum/fast-syntax-highlighting
