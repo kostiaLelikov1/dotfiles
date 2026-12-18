@@ -71,7 +71,7 @@ brew "pngpaste"
 cask "claude"
 cask "font-jetbrains-mono-nerd-font"
 cask "ghostty"
-cask "karabiner-elements"
+cask "hyperkey"
 cask "orbstack"
 cask "raycast"
 
