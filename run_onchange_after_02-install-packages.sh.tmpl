@@ -1,0 +1,25 @@
+#!/bin/bash
+# Re-runs whenever the Brewfile or mise config changes.
+# Brewfile: {{ include "Brewfile" | sha256sum }}
+# mise:     {{ include "dot_config/mise/config.toml" | sha256sum }}
+set -euo pipefail
+
+if [[ ! -x /opt/homebrew/bin/brew ]]; then
+    echo "Homebrew is missing: run init.sh from the dotfiles repo first." >&2
+    exit 1
+fi
+eval "$(/opt/homebrew/bin/brew shellenv bash)"
+
+BREWFILE="{{ .chezmoi.sourceDir }}/Brewfile"
+
+# Homebrew refuses formulae from third-party taps until they are trusted
+for tap in $(sed -n 's/^tap "\([^"]*\)".*/\1/p' "$BREWFILE"); do
+    brew tap "$tap"
+    brew trust --tap "$tap"
+done
+
+echo "Installing packages from Brewfile..."
+brew bundle --file="$BREWFILE"
+
+echo "Installing mise runtimes..."
+mise install --yes

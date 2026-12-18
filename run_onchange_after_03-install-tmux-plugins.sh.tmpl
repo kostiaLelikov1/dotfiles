@@ -1,0 +1,8 @@
+#!/bin/bash
+# Re-runs whenever the tmux plugin list changes.
+# tmux.conf: {{ include "dot_tmux.conf" | sha256sum }}
+set -euo pipefail
+eval "$(/opt/homebrew/bin/brew shellenv bash)"
+
+# TPM itself comes from .chezmoiexternal.toml
+"$HOME/.tmux/plugins/tpm/bin/install_plugins"

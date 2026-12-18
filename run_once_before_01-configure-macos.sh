@@ -4,9 +4,9 @@ set -eufo pipefail
 
 echo "Configuring macOS system preferences..."
 
-# Close any open System Preferences panes, to prevent them from overriding
+# Close any open System Settings panes, to prevent them from overriding
 # settings we're about to change
-osascript -e 'tell application "System Preferences" to quit'
+osascript -e 'tell application "System Settings" to quit' 2>/dev/null || true
 
 # ==============================================
 # Keyboard Settings
@@ -36,9 +36,6 @@ defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool
 # Enable tap to click for current user
 defaults -currentHost write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
 defaults write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
-
-# Enable tap to click on login screen
-sudo defaults write /Library/Preferences/com.apple.AppleMultitouchTrackpad Clicking -bool true
 
 # Enable three finger drag (via Accessibility > Pointer Control > Trackpad Options)
 # Enable "Use trackpad for dragging"
@@ -167,7 +164,7 @@ defaults write com.apple.dock mineffect -string "scale"
 # Speed up Mission Control animations
 defaults write com.apple.dock expose-animation-duration -float 0.1
 
-# Aerospace effect for Mission Control
+# Group windows by application in Mission Control
 defaults write com.apple.dock expose-group-apps -bool true
 
 # ==============================================
@@ -222,9 +219,6 @@ defaults write com.apple.finder FXPreferredViewStyle -string "Nlsv"
 # Show the ~/Library folder
 chflags nohidden ~/Library
 
-# Show the /Volumes folder
-sudo chflags nohidden /Volumes
-
 # ==============================================
 # Other Configurations
 # ==============================================
@@ -255,9 +249,9 @@ echo "macOS configuration complete!"
 echo ""
 echo "Note: Some changes require a logout/restart to take effect."
 echo "Also, you may need to:"
-echo "1. Go to System Preferences > Keyboard > Shortcuts > Input Sources"
+echo "1. Go to System Settings > Keyboard > Shortcuts > Input Sources"
 echo "   to verify the language switching shortcuts (Cmd+Space, Cmd+Option+Space)"
-echo "2. Go to System Preferences > Keyboard > Shortcuts > Spotlight"
+echo "2. Go to System Settings > Keyboard > Shortcuts > Spotlight"
 echo "   to verify Spotlight shortcuts (Control+Space, Control+Option+Space)"
 echo "3. Ensure you have multiple input sources added in:"
-echo "   System Preferences > Keyboard > Input Sources"
+echo "   System Settings > Keyboard > Input Sources"

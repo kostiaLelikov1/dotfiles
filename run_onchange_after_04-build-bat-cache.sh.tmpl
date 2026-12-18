@@ -1,0 +1,6 @@
+#!/bin/bash
+# Re-runs whenever the bat theme changes.
+# theme: {{ include "dot_config/bat/themes/Catppuccin Macchiato.tmTheme" | sha256sum }}
+set -euo pipefail
+eval "$(/opt/homebrew/bin/brew shellenv bash)"
+bat cache --build
